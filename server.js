@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -35,7 +36,8 @@ const limiter = rateLimit({
 app.use('/auth', limiter);
 
 // Database setup
-const db = new Database('cleanscope.db');
+const db_path = process.env.DATABASE_PATH || 'cleanscope.db';
+const db = new Database(db_path);
 
 // Initialize database tables
 db.exec(`
@@ -70,7 +72,7 @@ db.exec(`
 `);
 
 // Create uploads directory
-const uploadsDir = path.join(__dirname, 'public', 'uploads');
+const uploadsDir = process.env.UPLOADS_DIR || path.join(__dirname, 'public', 'uploads');
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
