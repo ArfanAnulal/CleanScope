@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../models/user.dart';
 import '../models/waste_report.dart';
+import 'package:http_parser/http_parser.dart';
 
 class ApiService {
   static const String baseUrl = 'http://10.0.2.2:3000';
@@ -59,8 +60,15 @@ class ApiService {
 
   // Report operations
   Future<WasteReport> createReport(String imagePath, double longitude, double latitude) async {
+    // 2. MODIFY THIS BLOCK
     FormData formData = FormData.fromMap({
-      'image': await MultipartFile.fromFile(imagePath),
+      'image': await MultipartFile.fromFile(
+        imagePath,
+        // It's good practice to provide the filename
+        filename: imagePath.split('/').last,
+        // This is the crucial part that solves the error
+        contentType: MediaType('image', 'jpeg'),
+      ),
       'longitude': longitude.toString(),
       'latitude': latitude.toString(),
     });
