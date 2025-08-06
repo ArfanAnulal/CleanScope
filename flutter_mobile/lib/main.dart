@@ -84,6 +84,10 @@ class CleanScopeApp extends StatelessWidget {
           path: '/leaderboard',
           builder: (context, state) => const LeaderboardScreen(),
         ),
+        GoRoute(
+          path: '/claim-goodies',
+          builder: (context, state) => const ClaimRewards(),
+        ),
       ],
     );
   }
