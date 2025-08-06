@@ -64,7 +64,7 @@ class _CleanMapScreenState extends State<CleanMapScreen> {
                     _mapController = controller;
                   },
                   initialCameraPosition: const CameraPosition(
-                    target: LatLng(37.7749, -122.4194), // San Francisco
+                    target: LatLng(37.4220, -122.0840), // San Francisco
                     zoom: 12,
                   ),
                   markers: _buildMarkers(reportsProvider.reports),

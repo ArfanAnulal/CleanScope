@@ -53,6 +53,25 @@ dev_dependencies:
   build_runner: ^2.4.7
   json_serializable: ^6.7.1
   retrofit_generator: ^8.0.4
+  flutter_native_splash: ^2.4.6
+
+flutter_native_splash:
+  color: "#08A96B"
+
+  image: assets/icons/logo.png
+
+  # (Optional) You can also define separate colors/images for dark mode.
+  # color_dark: "#1A1A2E"
+  # image_dark: assets/splash_icon.png
+
+  # The following section is for Android 12+ specific settings
+  android_12:
+    image: assets/icons/logo.png
+    color: "#08A96B"
+    # image_dark: assets/splash_icon.png
+    # color_dark: "#1A1A2E"
+
+
 
 flutter:
   uses-material-design: true
