@@ -257,6 +257,43 @@ app.get('/users/leaderboard', (req, res) => {
   }
 });
 
+// --- NEWLY ADDED ROUTE TO FIX THE 404 ERROR ---
+app.post('/users/claim-reward', authenticateUser, (req, res) => {
+  try {
+    const { pointsCost, rewardTitle } = req.body;
+    const userId = req.userId;
+
+    if (pointsCost === undefined || !rewardTitle) {
+      return res.status(400).json({ error: 'Reward details (pointsCost, rewardTitle) are required' });
+    }
+
+    // Get current user points
+    const user = db.prepare('SELECT ecoPoints FROM users WHERE id = ?').get(userId);
+
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    // Check if user has enough points
+    if (user.ecoPoints < pointsCost) {
+      return res.status(400).json({ error: 'Insufficient points' });
+    }
+
+    // Deduct points
+    db.prepare('UPDATE users SET ecoPoints = ecoPoints - ? WHERE id = ?').run(pointsCost, userId);
+
+    // Fetch the updated user to return to the client
+    const updatedUser = db.prepare('SELECT id, displayName, email, ecoPoints, createdAt FROM users WHERE id = ?').get(userId);
+
+    res.json(updatedUser);
+
+  } catch (error) {
+    console.error('Error claiming reward:', error);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+
 // Waste Reports Routes
 app.post('/reports', authenticateUser, upload.single('image'), (req, res) => {
   try {

@@ -1,3 +1,4 @@
+import 'package:cleanscope_mobile/screens/claim_rewards_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -85,8 +86,8 @@ class CleanScopeApp extends StatelessWidget {
           builder: (context, state) => const LeaderboardScreen(),
         ),
         GoRoute(
-          path: '/claim-goodies',
-          builder: (context, state) => const ClaimRewards(),
+          path: '/claim-rewards',
+          builder: (context, state) => const ClaimRewardsScreen(),
         ),
       ],
     );

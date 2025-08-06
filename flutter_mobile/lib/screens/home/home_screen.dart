@@ -1,3 +1,5 @@
+// lib/screens/home_screen.dart
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +15,40 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
+  bool _isRefreshing = false;
+
+  // This handler now manually triggers a rebuild using setState.
+  Future<void> _handleRefresh() async {
+    setState(() {
+      _isRefreshing = true;
+    });
+
+    try {
+      // Fetch the latest data from the provider.
+      // This method also calls notifyListeners() internally.
+      await Provider.of<AuthProvider>(context, listen: false).refreshUser();
+
+      // Manually trigger a rebuild of this screen's build method.
+      if (mounted) {
+        setState(() {});
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to update profile: ${e.toString()}'),
+            backgroundColor: AppTheme.errorRed,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isRefreshing = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +56,19 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('CleanScope'),
         actions: [
+          IconButton(
+            icon: _isRefreshing
+                ? const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2.0,
+                    ),
+                  )
+                : const Icon(Icons.refresh),
+            onPressed: _isRefreshing ? null : _handleRefresh,
+          ),
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () async {
@@ -32,11 +81,27 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
+      // The Consumer widget still rebuilds when the provider notifies it.
       body: Consumer<AuthProvider>(
         builder: (context, authProvider, _) {
           final user = authProvider.user;
-          if (user == null) {
+          if (user == null && authProvider.isLoading) {
             return const Center(child: CircularProgressIndicator());
+          }
+          if (user == null) {
+             return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text('Could not load user data.'),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: _isRefreshing ? null : _handleRefresh,
+                    child: const Text('Retry'),
+                  )
+                ],
+              ),
+            );
           }
 
           return SingleChildScrollView(
@@ -61,9 +126,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       Text(
                         'Welcome back, ${user.displayName}!',
                         style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
                       ),
                       const SizedBox(height: 8),
                       Row(
@@ -73,9 +138,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           Text(
                             '${user.ecoPoints} EcoPoints',
                             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                            ),
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
                           ),
                         ],
                       ),
@@ -89,8 +154,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text(
                   'Quick Actions',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
                 const SizedBox(height: 16),
 
@@ -123,15 +188,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Text(
                                   'Report Waste',
                                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   'Snap a photo and earn 10 EcoPoints',
                                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: AppTheme.neutralGray,
-                                  ),
+                                        color: AppTheme.neutralGray,
+                                      ),
                                 ),
                               ],
                             ),
@@ -149,8 +214,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text(
                   'Your Impact',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
                 const SizedBox(height: 16),
 
@@ -183,12 +248,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text(
                   'Rewards',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
                 Card(
                   child: InkWell(
-                    onTap: () => context.go('/claim-goodies'),
+                    onTap: () => context.go('/claim-rewards'),
                     borderRadius: BorderRadius.circular(12),
                     child: Padding(
                       padding: const EdgeInsets.all(20),
@@ -212,17 +277,17 @@ class _HomeScreenState extends State<HomeScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Claim these goodies',
+                                  'Claim Rewards',
                                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'Spend your EcoPoints and get some sweet merchandise',
+                                  'Spend your EcoPoints on sweet merchandise',
                                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: AppTheme.neutralGray,
-                                  ),
+                                        color: AppTheme.neutralGray,
+                                      ),
                                 ),
                               ],
                             ),
@@ -244,7 +309,7 @@ class _HomeScreenState extends State<HomeScreen> {
           setState(() => _currentIndex = index);
           switch (index) {
             case 0:
-              context.go('/home');
+              // Already here
               break;
             case 1:
               context.go('/clean-map');
@@ -283,16 +348,16 @@ class _HomeScreenState extends State<HomeScreen> {
             Text(
               value,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: color,
-              ),
+                    fontWeight: FontWeight.bold,
+                    color: color,
+                  ),
             ),
             const SizedBox(height: 4),
             Text(
               title,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppTheme.neutralGray,
-              ),
+                    color: AppTheme.neutralGray,
+                  ),
               textAlign: TextAlign.center,
             ),
           ],
