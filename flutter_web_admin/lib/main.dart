@@ -1,3 +1,4 @@
+// lib/main.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +7,9 @@ import 'providers/admin_auth_provider.dart';
 import 'providers/admin_reports_provider.dart';
 import 'screens/auth/admin_login_screen.dart';
 import 'screens/dashboard/admin_dashboard_screen.dart';
+// Import new screens
+import 'screens/dashboard/admin_home_screen.dart';
+import 'screens/dashboard/admin_map_screen.dart';
 import 'services/admin_api_service.dart';
 import 'services/socket_service.dart';
 import 'utils/app_theme.dart';
@@ -59,9 +63,22 @@ class CleanScopeAdminApp extends StatelessWidget {
           path: '/login',
           builder: (context, state) => const AdminLoginScreen(),
         ),
-        GoRoute(
-          path: '/dashboard',
-          builder: (context, state) => const AdminDashboardScreen(),
+        // *** NEW: ShellRoute for dashboard and map ***
+        ShellRoute(
+          builder: (context, state, child) {
+            // AdminHomeScreen provides the Scaffold with BottomNavBar
+            return AdminHomeScreen(child: child);
+          },
+          routes: [
+            GoRoute(
+              path: '/dashboard',
+              builder: (context, state) => const AdminDashboardScreen(),
+            ),
+            GoRoute(
+              path: '/map',
+              builder: (context, state) => const AdminMapScreen(),
+            ),
+          ],
         ),
       ],
     );

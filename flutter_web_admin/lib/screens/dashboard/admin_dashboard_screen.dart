@@ -27,27 +27,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('CleanScope Admin Dashboard'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: () {
-              Provider.of<AdminReportsProvider>(context, listen: false).fetchReports();
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () async {
-              final authProvider = Provider.of<AdminAuthProvider>(context, listen: false);
-              await authProvider.logout();
-              if (mounted) {
-                context.go('/login');
-              }
-            },
-          ),
-        ],
-      ),
       body: Consumer<AdminReportsProvider>(
         builder: (context, reportsProvider, _) {
           if (reportsProvider.isLoading && reportsProvider.reports.isEmpty) {
