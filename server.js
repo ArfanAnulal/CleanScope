@@ -1,3 +1,5 @@
+// server.js
+
 require('dotenv').config();
 const express = require('express');
 const bcrypt = require('bcryptjs');
@@ -188,7 +190,8 @@ app.post('/auth/register', async (req, res) => {
         id: result.lastInsertRowid,
         displayName,
         email,
-        ecoPoints: 0
+        ecoPoints: 0,
+        reportCount: 0 // A new user always has 0 reports
       }
     });
   } catch (error) {
@@ -215,6 +218,9 @@ app.post('/auth/login', async (req, res) => {
     if (!isPasswordValid) {
       return res.status(400).json({ error: 'Invalid credentials' });
     }
+    
+    // Get the report count for the user
+    const reportCountResult = db.prepare('SELECT COUNT(*) as reportCount FROM waste_reports WHERE reporterId = ?').get(user.id);
 
     // Generate JWT
     const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: '7d' });
@@ -225,7 +231,8 @@ app.post('/auth/login', async (req, res) => {
         id: user.id,
         displayName: user.displayName,
         email: user.email,
-        ecoPoints: user.ecoPoints
+        ecoPoints: user.ecoPoints,
+        reportCount: reportCountResult.reportCount // Include the report count
       }
     });
   } catch (error) {
@@ -242,6 +249,10 @@ app.get('/users/me', authenticateUser, (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
+    // Get the report count and add it to the user object
+    const reportCountResult = db.prepare('SELECT COUNT(*) as reportCount FROM waste_reports WHERE reporterId = ?').get(req.userId);
+    user.reportCount = reportCountResult.reportCount;
+
     res.json(user);
   } catch (error) {
     res.status(500).json({ error: 'Server error' });
@@ -257,7 +268,6 @@ app.get('/users/leaderboard', (req, res) => {
   }
 });
 
-// --- NEWLY ADDED ROUTE TO FIX THE 404 ERROR ---
 app.post('/users/claim-reward', authenticateUser, (req, res) => {
   try {
     const { pointsCost, rewardTitle } = req.body;
@@ -284,6 +294,10 @@ app.post('/users/claim-reward', authenticateUser, (req, res) => {
 
     // Fetch the updated user to return to the client
     const updatedUser = db.prepare('SELECT id, displayName, email, ecoPoints, createdAt FROM users WHERE id = ?').get(userId);
+    
+    // Get the report count and add it to the updated user object
+    const reportCountResult = db.prepare('SELECT COUNT(*) as reportCount FROM waste_reports WHERE reporterId = ?').get(userId);
+    updatedUser.reportCount = reportCountResult.reportCount;
 
     res.json(updatedUser);
 

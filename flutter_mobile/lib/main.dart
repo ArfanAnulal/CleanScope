@@ -89,7 +89,7 @@ class CleanScopeApp extends StatelessWidget {
           path: '/claim-rewards',
           builder: (context, state) => const ClaimRewardsScreen(),
         ),
-      ],
+      ], 
     );
   }
 }

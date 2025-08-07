@@ -8,6 +8,12 @@ class User {
   final String email;
   final String displayName;
   final int ecoPoints;
+  
+  // 1. ADD THE NEW FIELD
+  // The backend will provide this value. It defaults to 0 if not provided.
+  @JsonKey(defaultValue: 0)
+  final int reportCount;
+
   final DateTime? createdAt;
 
   User({
@@ -15,6 +21,7 @@ class User {
     required this.email,
     required this.displayName,
     required this.ecoPoints,
+    required this.reportCount, // 2. ADD THE FIELD TO THE CONSTRUCTOR
     this.createdAt,
   });
 

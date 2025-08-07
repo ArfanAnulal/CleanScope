@@ -89,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (user == null) {
-             return Center(
+            return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -225,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: _buildStatCard(
                         context,
                         'Reports Made',
-                        '${(user.ecoPoints / 10).floor()}',
+                        '${user.reportCount}', // <-- FIX: Use user.reportCount
                         Icons.report,
                         AppTheme.secondaryBlue,
                       ),

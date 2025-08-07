@@ -1,9 +1,9 @@
 // lib/screens/claim_rewards_screen.dart
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart'; // Import go_router for navigation
+import 'package:go_router/go_router.dart';
 import '../models/reward_model.dart';
-import '../models/user.dart'; // Import the User model
-import '../services/api_service.dart'; // Import the ApiService
+import '../models/user.dart';
+import '../services/api_service.dart';
 import '../utils/app_theme.dart';
 
 class ClaimRewardsScreen extends StatefulWidget {
@@ -14,13 +14,11 @@ class ClaimRewardsScreen extends StatefulWidget {
 }
 
 class _ClaimRewardsScreenState extends State<ClaimRewardsScreen> {
-  // Use state variables for the ApiService, User data, and loading status
   final ApiService _apiService = ApiService();
   User? _currentUser;
   bool _isLoading = true;
   String? _error;
 
-  // List of available rewards (can still be defined locally or fetched from an API)
   final List<Reward> _rewardsList = [
     Reward(title: 'Sony Headphones', description: 'Premium noise-cancelling headphones.', pointsCost: 2000, icon: Icons.headphones),
     Reward(title: 'Self Heating Coffee Cup', description: 'A stylish, smart coffee cup.', pointsCost: 100, icon: Icons.coffee),
@@ -56,7 +54,7 @@ class _ClaimRewardsScreenState extends State<ClaimRewardsScreen> {
     }
   }
 
-  // This function now calls the API to claim the reward
+  // Calls the API to claim the reward
   Future<void> _claimReward(Reward reward) async {
     if (_currentUser == null || _currentUser!.ecoPoints < reward.pointsCost) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -69,15 +67,12 @@ class _ClaimRewardsScreenState extends State<ClaimRewardsScreen> {
     }
 
     try {
-      // Call the new API method
       final updatedUser = await _apiService.claimReward(reward.title, reward.pointsCost);
 
-      // Update the state with the new user data from the server
       setState(() {
         _currentUser = updatedUser;
       });
 
-      // Show success dialog
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
@@ -88,7 +83,6 @@ class _ClaimRewardsScreenState extends State<ClaimRewardsScreen> {
         ),
       );
     } catch (e) {
-      // Show an error message if the API call fails
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Failed to claim reward: ${e.toString()}'),
@@ -102,11 +96,8 @@ class _ClaimRewardsScreenState extends State<ClaimRewardsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        // ### ADD THIS ###
-        // The `leading` widget is placed at the start of the AppBar.
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          // Use go_router to ensure consistent navigation back to the home screen.
           onPressed: () => context.go('/home'),
         ),
         title: const Text('Claim Rewards'),
@@ -121,7 +112,7 @@ class _ClaimRewardsScreenState extends State<ClaimRewardsScreen> {
     );
   }
 
-  // Helper method to build the body based on the current state
+  // This method builds the body based on the current state
   Widget _buildBody() {
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -140,73 +131,78 @@ class _ClaimRewardsScreenState extends State<ClaimRewardsScreen> {
       );
     }
 
-    // Main content when data is loaded successfully
-    return Column(
-      children: [
-        _buildPointsHeader(_currentUser!.ecoPoints),
-        Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Text('Available Rewards', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+    // Using CustomScrollView with Slivers for a robust scrolling layout
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: _buildPointsHeader(_currentUser!.ecoPoints),
         ),
-        Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            itemCount: _rewardsList.length,
-            itemBuilder: (context, index) {
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0),
+            child: Text('Available Rewards', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+          ),
+        ),
+        SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
               final reward = _rewardsList[index];
               final bool canClaim = _currentUser!.ecoPoints >= reward.pointsCost;
 
-              return Card(
-                margin: const EdgeInsets.symmetric(vertical: 8.0),
-                child: Padding(
-                  padding: const EdgeInsets.all(12.0),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        backgroundColor: AppTheme.primaryGreen.withOpacity(0.1),
-                        foregroundColor: AppTheme.primaryGreen,
-                        radius: 24,
-                        child: Icon(reward.icon),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(reward.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                            const SizedBox(height: 4),
-                            Text(reward.description, style: const TextStyle(color: AppTheme.neutralGray, fontSize: 12)),
-                          ],
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12.0),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          backgroundColor: AppTheme.primaryGreen.withOpacity(0.1),
+                          foregroundColor: AppTheme.primaryGreen,
+                          radius: 24,
+                          child: Icon(reward.icon),
                         ),
-                      ),
-                      const SizedBox(width: 16),
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text('${reward.pointsCost} EP', style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryGreen, fontSize: 16)),
-                          const SizedBox(height: 4),
-                          ElevatedButton(
-                            onPressed: canClaim ? () => _claimReward(reward) : null,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: canClaim ? AppTheme.accentOrange : Colors.grey,
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                            ),
-                            child: const Text('Claim'),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(reward.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                              const SizedBox(height: 4),
+                              Text(reward.description, style: const TextStyle(color: AppTheme.neutralGray, fontSize: 12)),
+                            ],
                           ),
-                        ],
-                      )
-                    ],
+                        ),
+                        const SizedBox(width: 16),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text('${reward.pointsCost} EP', style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryGreen, fontSize: 16)),
+                            const SizedBox(height: 4),
+                            ElevatedButton(
+                              onPressed: canClaim ? () => _claimReward(reward) : null,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: canClaim ? AppTheme.accentOrange : Colors.grey,
+                                padding: const EdgeInsets.symmetric(horizontal: 12),
+                              ),
+                              child: const Text('Claim'),
+                            ),
+                          ],
+                        )
+                      ],
+                    ),
                   ),
                 ),
               );
             },
+            childCount: _rewardsList.length,
           ),
         ),
       ],
     );
   }
 
-  // This widget now takes the points as a parameter
+  // Header widget to display the user's points balance
   Widget _buildPointsHeader(int ecoPoints) {
     return Container(
       width: double.infinity,
